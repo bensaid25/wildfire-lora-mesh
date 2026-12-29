@@ -1,0 +1,5 @@
+.pio/
+include/secrets.h
+gateway/keys.json
+*.db
+__pycache__/
