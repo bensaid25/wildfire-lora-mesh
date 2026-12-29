@@ -6,7 +6,7 @@
 
 ## 📑 Contents
 
-[Overview](#-overview) · [Architecture](#️-architecture) · [How It Works](#️-how-it-works) · [Features](#-key-features) · [Structure](#-project-structure) · [Getting Started](#-getting-started) · [Roadmap](#️-roadmap)
+[Overview](#-overview) · [Architecture](#️-architecture) · [How It Works](#️-how-it-works) · [Features](#-key-features) · [Structure](#-project-structure) · [Getting Started](#-getting-started) · [Tests](#-tests) · [Roadmap](#️-roadmap)
 
 > **Status:** firmware and gateway code are written, but not yet validated on hardware.
 
@@ -99,7 +99,16 @@ pip install -r requirements.txt
 python gateway.py /dev/ttyUSB0
 ```
 
-**Protocol test** (needs `g++`, no hardware): `python test/test_protocol.py`
+## 🧪 Tests
+
+No hardware is needed.
+
+```bash
+python test/test_gateway.py    # gateway: packet checks and alert levels
+python test/test_protocol.py   # C++ encoder and Python decoder agree (needs g++)
+```
+
+These tests do not cover the radio, sensors, relay or replay rejection.
 
 ## 🗺️ Roadmap
 
