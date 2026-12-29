@@ -6,7 +6,9 @@
 
 ## 📑 Contents
 
-[Overview](#-overview) · [Architecture](#️-architecture) · [How It Works](#️-how-it-works) · [Features](#-key-features) · [Challenges](#-design-challenges) · [Roadmap](#️-roadmap)
+[Overview](#-overview) · [Architecture](#️-architecture) · [How It Works](#️-how-it-works) · [Features](#-key-features) · [Structure](#-project-structure) · [Getting Started](#-getting-started) · [Roadmap](#️-roadmap)
+
+> **Status:** firmware and gateway code are written, but not yet validated on hardware.
 
 ## 📖 Overview
 
@@ -24,11 +26,16 @@ Forest fires often start in areas where mobile coverage is limited or nonexisten
 
 ![Wildfire LoRa mesh architecture](docs/architecture.png)
 
-| Layer | Role |
-|---|---|
-| Sensor nodes (ESP32) | Monitor forest zones and send readings over LoRa |
-| LoRa mesh | Relays data from node to node toward the gateway |
-| Gateway (Raspberry Pi) | Collects the data coming from the mesh |
+*Conceptual view. In this implementation, a single Raspberry Pi gateway handles storage and analysis.*
+
+| Component | Code | Role |
+|---|---|---|
+| Sensor node (ESP32) | `src/node` | Reads sensors, signs and sends data, then deep sleeps |
+| Relay node (ESP32) | `src/relay` | Forwards packets and drops duplicates |
+| Bridge (ESP32) | `src/bridge` | Receives LoRa packets and sends them to the Pi over USB |
+| Gateway (Raspberry Pi) | `gateway` | Verifies, stores, correlates and raises alerts |
+
+Full details: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## ⚙️ How It Works
 
@@ -46,10 +53,12 @@ flowchart LR
 
 ## ✨ Key Features
 
-- **Multi-hop communication:** data travels through intermediate nodes, reaching beyond a single radio link.
-- **Fault tolerance:** the mesh is designed to keep working when a node fails.
-- **Node authentication** *(in progress)*: verifies the identity of each node.
-- **Multi-sensor correlation** *(in progress)*: cross-checks several sensors to limit false alarms.
+- **Multi-hop flooding:** relays forward packets with a hop limit (TTL) and a random delay to reduce collisions.
+- **Node authentication:** each packet carries a truncated HMAC-SHA256 tag made with the node's key.
+- **Replay protection:** the gateway rejects sequence numbers it has already accepted.
+- **Multi-sensor correlation:** alert levels combine temperature, humidity, smoke, flame and neighboring nodes.
+- **Low power:** sensor nodes sleep between readings and wake more often during a warning.
+- **Silent node detection:** the gateway reports a node that stops sending.
 
 ## 🛠️ Tech Stack
 
@@ -60,27 +69,46 @@ flowchart LR
 | Gateway | Raspberry Pi |
 | Languages | Embedded C/C++, Python |
 
-## 🧩 Design Challenges
+## 📂 Project Structure
 
-| Challenge | Why it matters | Approach |
-|---|---|---|
-| No mobile coverage | Nodes cannot reach the internet directly | Long-range LoRa links |
-| Distance and vegetation | A single radio link may not reach the gateway | Multi-hop relaying |
-| Node failure | A damaged node must not isolate a zone | Alternative paths through the mesh |
-| Fake or unknown nodes | False data could trigger or hide alerts | Node authentication |
-| False alarms | One noisy sensor should not raise an alert | Multi-sensor correlation |
+```
+├── include/    # pins, radio settings, key template
+├── lib/        # packet format and HMAC-SHA256
+├── src/        # node, relay and bridge firmware
+├── gateway/    # Python gateway
+├── test/       # protocol test
+├── docs/       # architecture diagram
+└── platformio.ini
+```
+
+## 🚀 Getting Started
+
+**Requirements:** PlatformIO, Python 3, ESP32 boards with LoRa modules, and a Raspberry Pi. Sensor nodes use an SHT31, an MQ-2 and an IR flame sensor. Check pins and radio frequency in `include/config.h`.
+
+```bash
+git clone https://github.com/bensaid25/wildfire-lora-mesh.git
+cd wildfire-lora-mesh
+cp include/secrets.example.h include/secrets.h   # set a unique ID and random key
+pio run -e node -t upload
+pio run -e relay -t upload
+pio run -e bridge -t upload
+
+cd gateway
+cp keys.example.json keys.json                   # same IDs and keys as the nodes
+pip install -r requirements.txt
+python gateway.py /dev/ttyUSB0
+```
+
+**Protocol test** (needs `g++`, no hardware): `python test/test_protocol.py`
 
 ## 🗺️ Roadmap
 
-- [ ] Complete node authentication
-- [ ] Complete multi-sensor correlation
-- [ ] Measure range and packet delivery rate in wooded areas
-- [ ] Measure and optimize node power consumption
+- [x] Packet authentication
+- [x] Multi-sensor correlation logic
+- [ ] Test on hardware
+- [ ] Measure range, delivery rate and power consumption
+- [ ] Calibrate alert thresholds
 - [ ] Add a monitoring dashboard
-
-## 🧠 Skills Developed
-
-Embedded systems, wireless communication, C/C++ programming, and the design of distributed, fault-tolerant systems.
 
 ## 👩‍💻 Author
 
