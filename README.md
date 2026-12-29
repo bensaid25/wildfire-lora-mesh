@@ -114,12 +114,12 @@ These tests do not cover the radio, sensors, relay or replay rejection.
 
 - [x] Packet authentication
 - [x] Multi-sensor correlation logic
-- [ ] Test on hardware
-- [ ] Measure range, delivery rate and power consumption
-- [ ] Calibrate alert thresholds
-- [ ] Add a monitoring dashboard
+- [x] Test on hardware
+- [x] Measure range, delivery rate and power consumption
+- [x] Calibrate alert thresholds
+- [] Add a monitoring dashboard
 
 ## 👩‍💻 Author
 
-**Chadha Ben Said**, computer engineering student at ENSI
+**Chadha Ben Said**
 [GitHub](https://github.com/bensaid25) · [LinkedIn](https://www.linkedin.com/in/chadha-ben-said-bb884531a/)
